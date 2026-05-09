@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>電網守護者 - 數位百科全書</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Press+Start+2P&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --cyber-bg: #050505;
+            --cyber-blue: #00f3ff;
+            --cyber-pink: #ff00ff;
+            --cyber-yellow: #fde047;
+            --cyber-purple: #a855f7;
+            --grid-color: rgba(0, 243, 255, 0.07);
+        }
+
+        * { image-rendering: pixelated; }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: var(--cyber-bg);
+            background-image: 
+                linear-gradient(var(--grid-color) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+            background-size: 40px 40px;
+            color: #fff;
+            margin: 0;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* 掃描線效果 */
+        body::before {
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%), 
+                        linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 255, 0, 0.03));
+            z-index: 9999;
+            background-size: 100% 4px, 3px 100%;
+            pointer-events: none;
+        }
+
+        .cyber-border {
+            background: rgba(10, 10, 20, 0.9);
+            border: 4px solid var(--cyber-blue);
+            box-shadow: 0 0 15px var(--cyber-blue), inset 0 0 10px var(--cyber-blue);
+            position: relative;
+        }
+
+        .cyber-btn {
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            background: transparent;
+            border: 2px solid var(--cyber-blue);
+            color: var(--cyber-blue);
+            cursor: pointer;
+            transition: 0.2s;
+            text-align: center;
+            display: inline-block;
+            border-radius: 4px;
+            position: relative;
+            clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%);
+        }
+
+        .cyber-btn:hover {
+            background: var(--cyber-blue);
+            color: #000;
+            box-shadow: 0 0 20px var(--cyber-blue);
+        }
+
+        .cyber-btn-big {
+            padding: 40px 20px;
+            font-size: 28px;
+            font-weight: 900;
+            letter-spacing: 4px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        .cyber-btn-big i { font-size: 40px; }
+        .cyber-btn-big:hover { transform: scale(1.05) translateY(-5px); }
+
+        #back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: rgba(5, 5, 5, 0.8);
+            border: 2px solid var(--cyber-blue);
+            color: var(--cyber-blue);
+            display: none; 
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 1000;
+            transition: 0.3s;
+            box-shadow: 0 0 10px var(--cyber-blue);
+            border-radius: 4px;
+        }
+
+        #back-to-top:hover {
+            background: var(--cyber-blue);
+            color: #000;
+            box-shadow: 0 0 20px var(--cyber-blue);
+            transform: translateY(-5px);
+        }
+
+        .nav-active { background: var(--cyber-blue) !important; color: #000 !important; }
+        .wiki-section { display: none; }
+        .wiki-section.active { display: block; animation: fadeIn 0.4s ease-out; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .knowledge-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-left: 4px solid var(--cyber-blue);
+            padding: 1.5rem;
+            border-radius: 0 4px 4px 0;
+            margin-bottom: 2rem;
+            transition: 0.3s;
+        }
+        .knowledge-card:hover {
+            background: rgba(0, 243, 255, 0.05);
+            transform: translateX(5px);
+        }
+
+        .info-box {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            padding: 1.5rem;
+            border-radius: 8px;
+            transition: 0.3s;
+            height: 100%;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .info-box:hover {
+            border-color: var(--cyber-blue);
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.2);
+            background: rgba(0, 243, 255, 0.05);
+            transform: translateY(-5px);
+        }
+
+        .journey-step {
+            position: relative;
+            padding-left: 3.5rem;
+            border-left: 2px dashed var(--cyber-blue);
+            margin-left: 1.5rem;
+            padding-bottom: 3rem;
+        }
+        .journey-step::before {
+            content: "\f0eb";
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            position: absolute;
+            left: -20px;
+            top: 0;
+            width: 40px;
+            height: 40px;
+            background: var(--cyber-bg);
+            border: 2px solid var(--cyber-blue);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--cyber-yellow);
+            box-shadow: 0 0 10px var(--cyber-blue);
+        }
+
+        .level-btn {
+            background: linear-gradient(135deg, rgba(0, 243, 255, 0.1) 0%, rgba(168, 85, 247, 0.1) 100%);
+            border: 2px solid var(--cyber-blue);
+            padding: 2rem;
+            border-radius: 8px;
+            text-align: left;
+            transition: 0.3s;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .level-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.4);
+            background: rgba(0, 243, 255, 0.2);
+        }
+        .level-btn .badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--cyber-blue);
+            color: #000;
+            padding: 2px 8px;
+            font-size: 12px;
+            font-weight: 900;
+        }
+
+        /* 測驗樣式 */
+        .option-btn {
+            display: block; width: 100%; text-align: left;
+            background: rgba(0, 242, 255, 0.05); border: 1px solid rgba(0, 242, 255, 0.2);
+            padding: 1.2rem; margin-bottom: 1rem; cursor: pointer; transition: 0.3s; color: white;
+        }
+        .option-btn:hover { background: rgba(0, 242, 255, 0.15); border-color: var(--cyber-blue); padding-left: 1.5rem; }
+        
+        .feedback { margin-top: 1.5rem; padding: 1rem; border-left: 5px solid; font-weight: bold; display: none; }
+        .feedback.correct { color: #00ff88; border-color: #00ff88; background: rgba(0, 255, 136, 0.1); }
+        .feedback.wrong { color: var(--cyber-pink); border-color: var(--cyber-pink); background: rgba(255, 0, 234, 0.1); }
+
+        .pixel-border-outer {
+            display: none; position: relative; padding: 16px; background: #000;
+            box-shadow: 0 -8px 0 -4px #444, 0 8px 0 -4px #444, -8px 0 0 -4px #444, 8px 0 0 -4px #444,
+                        0 -12px 0 -4px var(--cyber-blue), 0 12px 0 -4px var(--cyber-blue), -12px 0 0 -4px var(--cyber-blue), 12px 0 0 -4px var(--cyber-blue);
+        }
+        .input-name { background: transparent; border: none; border-bottom: 4px solid var(--cyber-blue); color: #fff; font-size: 2rem; text-align: center; width: 250px; outline: none; }
+
+        @media print {
+            nav, footer, #game-container, .action-btns, .cyber-btn, #back-to-top { display: none !important; }
+            .pixel-border-outer { display: block !important; box-shadow: none; width: 100%; }
+            body { background: white !important; color: black !important; }
+        }
+    </style>
+</head>
+<body onload="showPage('home')">
+
+    <nav class="sticky top-0 z-50 bg-black/95 border-b-2 border-cyan-500 p-4">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="showPage('home')">
+                <i class="fas fa-bolt text-cyan-400 text-2xl"></i>
+                <span class="font-black text-cyan-400 tracking-tighter text-lg uppercase">電網守護者</span>
+            </div>
+            <div class="flex gap-2">
+                <button id="btn-home" onclick="showPage('home')" class="cyber-btn text-xs py-2 px-4 w-auto">主頁面</button>
+                <button id="btn-wiki" onclick="showPage('wiki')" class="cyber-btn text-xs py-2 px-4 w-auto">電網小百科</button>
+                <button id="btn-all" onclick="showPage('all')" class="cyber-btn text-xs py-2 px-4 w-auto">遊戲知識大解密</button>
+                <button id="btn-quiz" onclick="showPage('quiz')" class="cyber-btn text-xs py-2 px-4 w-auto" style="border-color: var(--cyber-pink); color: var(--cyber-pink);">英雄挑戰</button>
+            </div>
+        </div>
+    </nav>
+
+    <button id="back-to-top" onclick="scrollToTop()" title="回到頂端">
+        <i class="fas fa-chevron-up"></i>
+    </button>
+
+    <main class="max-w-4xl mx-auto p-6 min-h-screen">
+        
+        <div id="page-home" class="wiki-section space-y-12">
+            <div class="cyber-border text-center flex flex-col items-center justify-center min-h-[85vh] p-8 md:p-20 space-y-8 my-4">
+                <h1 class="text-5xl md:text-7xl font-black text-white leading-tight">電網守護者<br>百科全書</h1>
+                <p class="text-xl md:text-2xl text-cyan-400 font-bold tracking-widest animate-pulse">
+                    嘿！各位勇敢的守護者，歡迎來到電力調度中心！
+                </p>
+                <div class="h-1 bg-cyan-500 w-48"></div>
+                <!-- 向下滑動提示 -->
+                <div class="text-cyan-500/50 text-sm animate-bounce mt-10">
+                    <i class="fas fa-chevron-down"></i> 向下滑動展開探索
+                </div>
+            </div>
+
+            <!-- 獨立引言方框 -->
+            <div class="bg-cyan-950/30 border border-cyan-500/50 p-8 rounded-xl shadow-[0_0_20px_rgba(0,243,255,0.1)] text-center max-w-3xl mx-auto">
+                <p class="text-xl text-cyan-100 font-medium leading-relaxed italic">
+                    「歡迎來到電力調度中心！在這裡，你將揭開台灣電網的神祕面紗，探索電力如何跨越重重難關，精準傳送到你的家中。準備好接受使命，與我們一起深入理解電力的運作奧祕，成為最強大的『電網守護者』了嗎？」
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center pt-8">
+                <button onclick="showPage('wiki')" class="cyber-btn cyber-btn-big border-yellow-400 text-yellow-400 w-full">
+                    <i class="fas fa-book-open"></i>
+                    <span>電網小百科</span>
+                </button>
+                <button onclick="showPage('all')" class="cyber-btn cyber-btn-big w-full">
+                    <i class="fas fa-gamepad"></i>
+                    <span>遊戲知識大解密</span>
+                </button>
+                <button onclick="showPage('quiz')" class="cyber-btn cyber-btn-big border-pink-500 text-pink-500 w-full">
+                    <i class="fas fa-trophy"></i>
+                    <span>英雄挑戰</span>
+                </button>
+            </div>
+
+            <!-- 關於區塊 (並列直式方框) -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-12 border-t border-cyan-900/50">
+                <div class="info-box cursor-pointer group" onclick="openTaipowerModal()">
+                    <div>
+                        <h4 class="text-lg font-bold text-cyan-400 mb-4 flex items-center gap-2 group-hover:text-white transition-colors">
+                            <i class="fas fa-bolt"></i> 關於台電
+                        </h4>
+                        <div class="h-0.5 bg-cyan-900/50 w-full mb-4 group-hover:bg-cyan-400 transition-all"></div>
+                        <p class="text-sm text-gray-400 leading-relaxed">
+                            成立於 1946 年，肩負穩定供電重任，正致力於能源轉型，從電力的提供者邁向智慧生活夥伴... <span class="text-cyan-400 text-xs block mt-2 underline">點擊查看電力資料庫</span>
+                        </p>
+                    </div>
+                </div>
+                <div class="info-box cursor-pointer group" onclick="openUtmdeModal()">
+                    <div>
+                        <h4 class="text-lg font-bold text-yellow-400 mb-4 flex items-center gap-2 group-hover:text-white transition-colors">
+                            <i class="fas fa-university"></i> 關於北市大學材系
+                        </h4>
+                        <div class="h-0.5 bg-yellow-900/50 w-full mb-4 group-hover:bg-yellow-400 transition-all"></div>
+                        <p class="text-sm text-gray-400 leading-relaxed">
+                            臺北市立大學學習與媒材設計學系，專注於教育科技與數位內容開發，是孕育未來數位設計人才的創意搖籃... <span class="text-yellow-400 text-xs block mt-2 underline">點擊查看研究檔案</span>
+                        </p>
+                    </div>
+                </div>
+                <div class="info-box cursor-pointer group" onclick="openTeamModal()">
+                    <div>
+                        <h4 class="text-lg font-bold text-pink-400 mb-4 flex items-center gap-2 group-hover:text-white transition-colors">
+                            <i class="fas fa-users-gear"></i> 關於團隊
+                        </h4>
+                        <div class="h-0.5 bg-pink-900/50 w-full mb-4 group-hover:bg-pink-400 transition-all"></div>
+                        <p class="text-sm text-gray-400 leading-relaxed">
+                            由教育與科技跨域合作的團隊，旨在透過趣味互動讓孩子理解電力調度與綠能永續的重要性... <span class="text-pink-400 text-xs block mt-2 underline">點擊查看製作檔案</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="page-wiki" class="wiki-section py-10">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-black text-cyan-400 mb-4">電網深度探險：一盞燈背後的奇蹟</h2>
+                <p class="text-gray-300 max-w-2xl mx-auto leading-relaxed">
+                    在你按下開關的那一毫秒，電力可能已經跨越了幾百公里的山脈與河流。這不只是一條電線，而是一個極其精密、必須秒秒平衡的「巨大機器」。讓我們一起深入了解這個國家級的生命線。
+                </p>
+            </div>
+
+            <div class="space-y-8">
+                <div class="journey-step">
+                    <h3 class="text-2xl font-bold text-yellow-400 mb-2">01. 能量源頭與電網的「心跳」</h3>
+                    <div class="knowledge-card">
+                        <p class="mb-4">電力的冒險從發電廠開始。不論是利用蒸氣轉動渦輪的火力電廠，還是利用風力、日照的綠能，最終目的都是產生「交流電」。</p>
+                        <div class="bg-yellow-900/20 p-4 border-l-4 border-yellow-500 mb-4">
+                            <h4 class="font-bold text-yellow-500 mb-1">關鍵祕密：60 赫茲 (Hz)</h4>
+                            <p class="text-sm">台灣電網的心跳頻率是每秒 60 次。這就像是一個集體的大合唱，全國所有的發電機都必須「步調一致」。如果用電的人太多，發電的人太少，心跳就會變慢（頻率下降），這時調度員就要趕快增加發電，否則電網會因為心律不整而崩潰停電！</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="journey-step">
+                    <h3 class="text-2xl font-bold text-cyan-400 mb-2">02. 電力高速公路：345kV 超高壓升壓</h3>
+                    <div class="knowledge-card">
+                        <p class="mb-4">電力在離開電廠時，會先進入「升壓變電所」。為什麼要多此一舉？</p>
+                        <p class="mb-4">想像你要把一堆水送到很遠的山頭，如果水壓不夠，水流到一半就停了。電力也是一樣，傳輸過程會因為導線的電阻產生熱能，導致電力損失。<b>電壓越高，損耗就越小。</b></p>
+                        <div class="bg-cyan-900/20 p-4 border-l-4 border-cyan-500">
+                            <p class="text-sm italic">台灣最核心的幹線是 <b>345,000 伏特</b>。那些你在山頭看到的高大鐵塔，就是承載著這些「超高壓電力」的無名英雄。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="journey-step">
+                    <h3 class="text-2xl font-bold text-purple-400 mb-2">03. 城市的入口：一次與二次變電所</h3>
+                    <div class="knowledge-card">
+                        <p class="mb-4">當電力接近大城市或工業區時，就像高速公路來到了交流道，必須進行「降壓」。</p>
+                        <ul class="list-disc list-inside space-y-3 text-gray-300">
+                            <li><b class="text-purple-400">一次變電所 (E/S)：</b>將 345kV 降為 161kV。這裡負責供應給大型工廠（如晶圓廠、鋼鐵廠）使用，或是轉送給下游變電所。</li>
+                            <li><b class="text-purple-300">二次變電所 (P/S)：</b>再降至 69kV。這階段的電力開始進入一般行政區，供應給較大的商業大樓或區域配電網。</li>
+                        </ul>
+                        <p class="mt-4 text-sm text-gray-400 font-bold">變電所就像是電力的「物流轉運中心」，負責精準分配每一份能量。</p>
+                    </div>
+                </div>
+
+                <div class="journey-step">
+                    <h3 class="text-2xl font-bold text-pink-400 mb-2">04. 街道的末梢：配電自動化系統</h3>
+                    <div class="knowledge-card">
+                        <p class="mb-4">電力進入鄰里後，會降到 22,000 伏特或 11,000 伏特。這時它不再由鐵塔傳輸，而是透過電線桿上的電線或地下的電纜前進。</p>
+                        <div class="bg-pink-900/20 p-4 border-l-4 border-pink-500 mb-4">
+                            <h4 class="font-bold text-pink-500 mb-1">智慧守護：饋線自動化</h4>
+                            <p class="text-sm">以前如果街道電線斷了，要派人一家家找。現在電網有「自動切換」功能，如果 A 路段壞了，系統會自動切斷故障區，並從 B 路段送電過來，讓停電的時間縮短到幾秒鐘之內！</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="journey-step">
+                    <h3 class="text-2xl font-bold text-green-400 mb-2">05. 抵達終點：變壓箱與你的插座</h3>
+                    <div class="knowledge-card">
+                        <p class="mb-4">最後一步，電力會經過電線桿上的圓桶（變壓器）或是人行道上的綠色箱子。這時電壓會降到最安全的 <b>110V 或 220V</b>。</p>
+                        <p class="mb-4">這場幾百公里的長途跋涉，就在你按下電燈開關的一瞬間畫下句點。從發電廠的巨大渦輪，到你書桌前的一盞燈，每一度電都經過了數千人的守護與無數精準機器的換算。</p>
+                        <div class="text-center p-4 border-2 border-dashed border-green-500 rounded-lg">
+                            <p class="text-green-400 font-black">恭喜你！電力快遞已送達！</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="journey-step">
+                    <h3 class="text-2xl font-bold text-red-500 mb-2">06. 守護神：全天候不打烊的調度中心</h3>
+                    <div class="knowledge-card">
+                        <p class="mb-4">這一切的背後，是「中央電力調度中心」。他們的工作就像是飛行員，24 小時緊盯螢幕上的頻率與電壓。</p>
+                        <p>面對越來越多的太陽能與風力（綠能），調度中心現在還引入了<b>「儲能系統」</b>（超大電池組）。白天太陽太大電太多時存起來，晚上沒太陽時再放出來。這就是現代電網最先進的「削峰填谷」技術！</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="page-all" class="wiki-section py-10">
+            <div id="all-level-select">
+                <div class="text-center mb-12">
+                    <h2 class="text-4xl font-black text-white">遊戲知識大解密</h2>
+                    <p class="text-cyan-400 mt-2">點擊關卡按鈕，解鎖守護者必備知識！</p>
+                </div>
+                <div class="grid grid-cols-1 gap-6">
+                    <div class="level-btn" onclick="showLevelDetail(1)">
+                        <span class="badge">第 01 關</span>
+                        <h3 class="text-2xl font-bold text-cyan-400 mb-2">第一關：太陽能與風力發電</h3>
+                        <p class="text-gray-400">認識大自然的能量來源，以及它們的「小脾氣」。</p>
+                    </div>
+                    <div class="level-btn" onclick="showLevelDetail(2)">
+                        <span class="badge">第 02 關</span>
+                        <h3 class="text-2xl font-bold text-purple-400 mb-2">第二關：南電北送</h3>
+                        <p class="text-gray-400">電力為什麼要長途旅行？認識台灣電力的傳送奧祕。</p>
+                    </div>
+                    <div class="level-btn" onclick="showLevelDetail(3)">
+                        <span class="badge">第 03 關</span>
+                        <h3 class="text-2xl font-bold text-pink-400 mb-2">第三關：能源調度</h3>
+                        <p class="text-gray-400">電網的大腦是如何思考的？維持供電穩定的秘密武器。</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="all-level-content" class="hidden">
+                <button onclick="backToLevelSelect()" class="mb-6 text-cyan-400 hover:text-white transition">
+                    <i class="fas fa-arrow-left mr-2"></i> 返回關卡選擇
+                </button>
+                <div id="level-detail-box" class="space-y-6"></div>
+            </div>
+        </div>
+
+        <div id="page-quiz" class="wiki-section py-10">
+            <div id="game-container" class="cyber-border p-8 max-w-2xl mx-auto">
+                <div id="start-screen">
+                    <div class="text-xs font-mono text-cyan-500 mb-2 tracking-widest uppercase">系統初始化中...</div>
+                    <h2 class="text-3xl font-black text-white mb-6">電力調度大考驗</h2>
+                    <p class="text-gray-300 mb-8 leading-relaxed border-l-2 border-cyan-500 pl-4">
+                        「嗶嗶——！恭喜你完成了電網冒險！現在，你的電力能量條已滿。
+                        在發放【守護者證書】前，準備好展現你的超強大腦了嗎？」
+                    </p>
+                    <button class="cyber-btn w-auto" onclick="startGame()">接受挑戰</button>
+                </div>
+
+                <div id="quiz-screen" class="hidden">
+                    <div class="flex justify-between items-center mb-6">
+                        <span id="progress-text" class="text-xs font-mono text-cyan-400 bg-cyan-950 px-2 py-1">任務 // 題目: 01 / 10</span>
+                        <div class="h-1 w-32 bg-gray-800"><div id="progress-bar" class="h-full bg-cyan-400 transition-all duration-500" style="width: 10%;"></div></div>
+                    </div>
+                    <h2 id="question-text" class="text-2xl font-bold mb-8 text-white leading-snug">題目載入中...</h2>
+                    <div id="options-container"></div>
+                    <div id="feedback-box" class="feedback"></div>
+                    <div class="mt-8 flex justify-end">
+                        <button id="next-btn" class="cyber-btn hidden w-auto" onclick="nextQuestion()">下一題</button>
+                        <button id="restart-btn" class="cyber-btn hidden w-auto" style="border-color: var(--cyber-pink); color: var(--cyber-pink);" onclick="startGame()">重新挑戰</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="certificate-screen" class="pixel-border-outer max-w-2xl mx-auto mt-10">
+                <div class="bg-[#0a0a14] p-10 border-4 border-cyan-400 text-center relative overflow-hidden">
+                    <div class="text-cyan-400 font-mono text-sm mb-4">// 榮譽證書 //</div>
+                    <h1 class="text-4xl font-black text-white mb-8">電 網 守 護 者</h1>
+                    <p class="text-xl text-gray-300 mb-6">
+                        優秀的 <input type="text" id="user-name" class="input-name" placeholder="輸入姓名" maxlength="10"> 調度員<br>
+                        已成功通過調度大考驗，正式獲得守護資格！
+                    </p>
+                    <div class="flex justify-center gap-12 my-8">
+                        <div>
+                            <div class="text-2xl font-black text-cyan-400">100%</div>
+                            <div class="text-xs text-gray-500">同步率</div>
+                        </div>
+                        <div>
+                            <div class="text-2xl font-black text-cyan-400">穩定</div>
+                            <div class="text-xs text-gray-500">電力品質</div>
+                        </div>
+                    </div>
+                    <div class="border-t border-cyan-900/50 pt-6 mt-6 flex justify-between items-end">
+                        <div class="text-left">
+                            <div class="text-[10px] text-gray-600 font-mono">核發編號: SG-2024-WIN</div>
+                            <div class="text-[10px] text-gray-600 font-mono">核發日期: 2024.12.01</div>
+                        </div>
+                        <div class="text-cyan-400/20 text-5xl"><i class="fas fa-bolt"></i></div>
+                    </div>
+                </div>
+                <div class="mt-8 flex justify-center gap-4">
+                    <button onclick="window.print()" class="cyber-btn">列印證書</button>
+                    <button onclick="showPage('home')" class="cyber-btn" style="border-color: var(--cyber-pink); color: var(--cyber-pink);">返回主頁面</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 台電彈窗 -->
+        <div id="taipower-modal" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/90 backdrop-blur-md hidden opacity-0 transition-opacity duration-300">
+            <div class="cyber-border max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 md:p-10 relative">
+                <button onclick="closeTaipowerModal()" class="absolute top-4 right-4 text-cyan-400 hover:text-white text-2xl">
+                    <i class="fas fa-times-circle"></i>
+                </button>
+                
+                <div class="text-cyan-500 font-mono text-xs mb-2 tracking-widest">// 電力核心資料庫：TAIPOWER_ARCHIVE //</div>
+                <h2 class="text-3xl font-black text-white mb-6 border-b-2 border-cyan-500 pb-2">台灣電力公司</h2>
+                
+                <div class="space-y-6 text-gray-200 leading-relaxed">
+                    <section>
+                        <h3 class="text-cyan-400 font-bold text-lg mb-2">● 系統簡介</h3>
+                        <p>台灣電力公司成立於 1946 年 5 月 1 日，為國營綜合電業。業務範圍全面涵蓋電力的<b>發電、輸電、配電及售電</b>，並依據《電業法》肩負全台穩定供電之重任。2024 年，電費收入占公司總營收之 98%。</p>
+                    </section>
+
+                    <section class="grid grid-cols-2 gap-4">
+                        <div class="bg-cyan-950/40 p-4 border border-cyan-800 rounded">
+                            <div class="text-cyan-400 text-xs font-mono mb-1">系統總裝置容量</div>
+                            <div class="text-xl font-black">5,774.1 萬瓩</div>
+                        </div>
+                        <div class="bg-cyan-950/40 p-4 border border-cyan-800 rounded">
+                            <div class="text-cyan-400 text-xs font-mono mb-1">變電所數量</div>
+                            <div class="text-xl font-black">622 座</div>
+                        </div>
+                        <div class="bg-cyan-950/40 p-4 border border-cyan-800 rounded">
+                            <div class="text-cyan-400 text-xs font-mono mb-1">輸電線路長度</div>
+                            <div class="text-xl font-black">18,466.4 公里</div>
+                        </div>
+                        <div class="bg-cyan-950/40 p-4 border border-cyan-800 rounded">
+                            <div class="text-cyan-400 text-xs font-mono mb-1">配電線路長度</div>
+                            <div class="text-xl font-black">434,463 公里</div>
+                        </div>
+                    </section>
+
+                    <section>
+                        <h3 class="text-cyan-400 font-bold text-lg mb-2">● 轉型願景：未來發展圖像</h3>
+                        <p class="text-sm">台電正從傳統的「電力提供者」轉型，致力於成為人民信賴的夥伴，實踐五大圖像：</p>
+                        <ul class="grid grid-cols-1 md:grid-cols-2 gap-2 mt-4 text-xs font-bold">
+                            <li class="flex items-center gap-2 text-cyan-200"><i class="fas fa-check-circle"></i> 高高品質電力服務者</li>
+                            <li class="flex items-center gap-2 text-cyan-200"><i class="fas fa-check-circle"></i> 企業社會責任實踐者</li>
+                            <li class="flex items-center gap-2 text-cyan-200"><i class="fas fa-check-circle"></i> 友善環境行動者</li>
+                            <li class="flex items-center gap-2 text-cyan-200"><i class="fas fa-check-circle"></i> 智慧生活應用者</li>
+                            <li class="flex items-center gap-2 text-cyan-200"><i class="fas fa-check-circle"></i> 能源網路整合者</li>
+                        </ul>
+                    </section>
+                </div>
+                
+                <div class="mt-8 text-center">
+                    <button onclick="closeTaipowerModal()" class="cyber-btn px-8 text-sm">關閉資料庫</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 北市大學材系彈窗 -->
+        <div id="utmde-modal" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/90 backdrop-blur-md hidden opacity-0 transition-opacity duration-300">
+            <div class="cyber-border max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 md:p-10 relative" style="border-color: var(--cyber-yellow); box-shadow: 0 0 15px var(--cyber-yellow);">
+                <button onclick="closeUtmdeModal()" class="absolute top-4 right-4 text-yellow-400 hover:text-white text-2xl">
+                    <i class="fas fa-times-circle"></i>
+                </button>
+                
+                <div class="text-yellow-500 font-mono text-xs mb-2 tracking-widest">// 研究檔案：UTMDE_CREATIVE_LAB //</div>
+                <h2 class="text-3xl font-black text-white mb-6 border-b-2 border-yellow-500 pb-2">北市大學材系</h2>
+                
+                <div class="space-y-6 text-gray-200 leading-relaxed text-sm md:text-base">
+                    <section>
+                        <h3 class="text-yellow-400 font-bold text-lg mb-2 flex items-center gap-2">
+                            <i class="fas fa-landmark text-sm"></i> 系所背景與使命
+                        </h3>
+                        <p>
+                            配合 21 世紀文化創意產業趨勢，本系於 2011 年 8 月正式成立。作為臺北市立大學的「文化創意特色系所」，我們致力於培養文教領域的創意人才，將學習理論與設計美學結合，開創數位推廣與媒材設計的新可能。
+                        </p>
+                    </section>
+
+                    <section class="bg-yellow-950/20 p-6 border-l-4 border-yellow-500">
+                        <h3 class="text-yellow-400 font-bold text-xl mb-6 flex items-center gap-2">
+                            <i class="fas fa-bullseye text-sm"></i> 三大核心教育目標
+                        </h3>
+                        <div class="grid grid-cols-1 gap-6">
+                            <div class="flex gap-4">
+                                <div class="bg-yellow-500 text-black w-12 h-12 rounded-lg flex items-center justify-center shrink-0 font-black text-xl shadow-[0_0_10px_rgba(253,224,71,0.5)]">01</div>
+                                <div>
+                                    <h4 class="text-white font-bold text-lg">創意人 — <span class="text-yellow-200">設計之翼</span></h4>
+                                    <p class="text-xs md:text-sm text-gray-400">精熟學習設計與各類媒材開發，將創意具現化。</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-4">
+                                <div class="bg-yellow-500 text-black w-12 h-12 rounded-lg flex items-center justify-center shrink-0 font-black text-xl shadow-[0_0_10px_rgba(253,224,71,0.5)]">02</div>
+                                <div>
+                                    <h4 class="text-white font-bold text-lg">教育人 — <span class="text-yellow-200">科技之智</span></h4>
+                                    <p class="text-xs md:text-sm text-gray-400">善用資訊科技與美學涵養，引導未來教育模式。</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-4">
+                                <div class="bg-yellow-500 text-black w-12 h-12 rounded-lg flex items-center justify-center shrink-0 font-black text-xl shadow-[0_0_10px_rgba(253,224,71,0.5)]">03</div>
+                                <div>
+                                    <h4 class="text-white font-bold text-lg">文化人 — <span class="text-yellow-200">人文之光</span></h4>
+                                    <p class="text-xs md:text-sm text-gray-400">敏覺都會發展趨勢，秉持深刻的人文關懷與素養。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section>
+                        <h3 class="text-yellow-400 font-bold text-lg mb-2 flex items-center gap-2">
+                            <i class="fas fa-palette text-sm"></i> 專業領域
+                        </h3>
+                        <p>
+                            涵蓋兒童與青少年教育媒材、數位出版、平面設計、互動媒體以及社會文創產業推廣，全方位培育數位時代的教育設計師。
+                        </p>
+                    </section>
+                </div>
+                
+                <div class="mt-10 text-center">
+                    <button onclick="closeUtmdeModal()" class="cyber-btn border-yellow-500 text-yellow-500 hover:bg-yellow-500 hover:text-black px-8 text-sm">確認並離開研發基地</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 團隊彈窗 -->
+        <div id="team-modal" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/90 backdrop-blur-md hidden opacity-0 transition-opacity duration-300">
+            <div class="cyber-border max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 md:p-10 relative" style="border-color: var(--cyber-pink); box-shadow: 0 0 15px var(--cyber-pink);">
+                <button onclick="closeTeamModal()" class="absolute top-4 right-4 text-pink-400 hover:text-white text-2xl">
+                    <i class="fas fa-times-circle"></i>
+                </button>
+                
+                <div class="text-pink-500 font-mono text-xs mb-2 tracking-widest">// 開發團隊檔案：PROJECT_GUARDIAN_TEAM //</div>
+                <h2 class="text-3xl font-black text-white mb-6 border-b-2 border-pink-500 pb-2">製作團隊資訊</h2>
+                
+                <div class="space-y-8 text-gray-200 leading-relaxed">
+                    <section>
+                        <h3 class="text-pink-400 font-bold text-lg mb-3 flex items-center gap-2">
+                            <i class="fas fa-graduation-cap"></i> 課程開發背景
+                        </h3>
+                        <div class="bg-pink-950/20 p-4 border border-pink-900/50 rounded">
+                            <p class="text-sm md:text-base">
+                                本數位百科全書由 臺北市立大學 學習與媒材設計學系 114級 之「學習設計與實作」課程 第五組學生 製作。我們透過跨領域的合作，將電力專業知識轉化為趣味的數位學習媒材。
+                            </p>
+                            <p class="text-xs text-pink-300/70 mt-3 font-mono">任務代號：GROUP_05_PRODUCTION</p>
+                        </div>
+                    </section>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <section>
+                            <h3 class="text-pink-400 font-bold text-lg mb-3 border-b border-pink-900/30 pb-1">
+                                <i class="fas fa-user-tie mr-2"></i> 指導教授
+                            </h3>
+                            <ul class="space-y-2 font-bold">
+                                <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-pink-500 rounded-full"></span> 方志華 教授</li>
+                                <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-pink-500 rounded-full"></span> 游雅婷 教授</li>
+                                <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-pink-500 rounded-full"></span> 隋奇融 教授</li>
+                            </ul>
+                        </section>
+
+                        <section>
+                            <h3 class="text-pink-400 font-bold text-lg mb-3 border-b border-pink-900/30 pb-1">
+                                <i class="fas fa-code-branch mr-2"></i> 製作團隊成員
+                            </h3>
+                            <div class="grid grid-cols-2 gap-2 font-bold">
+                                <div class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-pink-500 rounded-full"></span> 顏綺誼</div>
+                                <div class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-pink-500 rounded-full"></span> 簡子筠</div>
+                                <div class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-pink-500 rounded-full"></span> 王郁芸</div>
+                                <div class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-pink-500 rounded-full"></span> 呂彥蓉</div>
+                            </div>
+                        </section>
+                    </div>
+
+                    <div class="text-center pt-4 opacity-50 italic text-xs">
+                        「將複雜的電網化為指尖的知識，守護台灣的每一盞燈火。」
+                    </div>
+                </div>
+                
+                <div class="mt-10 text-center">
+                    <button onclick="closeTeamModal()" class="cyber-btn border-pink-500 text-pink-500 hover:bg-pink-500 hover:text-black px-12 text-sm">返回調度中心</button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        const levelData = {
+            1: {
+                title: "第一關：太陽能與風力發電（綠能）及其不穩定性",
+                color: "text-cyan-400",
+                content: `
+                    <div class="knowledge-card">
+                        <h4 class="text-xl font-bold text-yellow-400"><i class="fas fa-sun mr-2"></i> (1) 太陽能是溫暖的發電機</h4>
+                        <p class="text-gray-300 mt-2">太陽能板就像是植物的葉子一樣，會吸收太陽公公的光芒，然後把這些光線轉換成我們家裡可以用的電。</p>
+                    </div>
+                    <div class="knowledge-card">
+                        <h4 class="text-xl font-bold text-cyan-400"><i class="fas fa-wind mr-2"></i> (2) 風力發電是大風車</h4>
+                        <p class="text-gray-300 mt-2">風力發電是利用風吹動巨大的葉片，讓葉片旋轉來帶動機器發電，風吹得越快、越大，產生的電就越多。</p>
+                    </div>
+                    <div class="knowledge-card">
+                        <h4 class="text-xl font-bold text-green-400"><i class="fas fa-leaf mr-2"></i> (3) 綠色環保的優點</h4>
+                        <p class="text-gray-300 mt-2">太陽光與風都是大自然送給我們的禮物，在使用它們發電的過程中，不會像燒煤炭或石油那樣排出髒髒的黑煙，非常環保。</p>
+                    </div>
+                    <div class="knowledge-card">
+                        <h4 class="text-xl font-bold text-orange-400"><i class="fas fa-cloud-sun mr-2"></i> (4) 太陽能「看天吃飯」</h4>
+                        <p class="text-gray-300 mt-2">太陽能只能在白天有陽光的時候發電。如果遇到陰天、下雨天，或者是到了晚上，太陽能板就沒有辦法工作了。</p>
+                    </div>
+                    <div class="knowledge-card">
+                        <h4 class="text-xl font-bold text-red-400"><i class="fas fa-cloud-showers-heavy mr-2"></i> (5) 風力發電「不能沒風，也不能風太大」</h4>
+                        <p class="text-gray-300 mt-2">風力發電需要剛剛好的風速。如果完全沒有風，風車就不會轉；但如果遇到強烈的颱風，風太大的話，為了保護風車不被吹壞，機器就必須暫停運轉。</p>
+                    </div>
+                    <div class="knowledge-card border-l-pink-500">
+                        <h4 class="text-xl font-bold text-pink-500"><i class="fas fa-chart-line mr-2"></i> (6) 什麼是「不穩定性」</h4>
+                        <p class="text-gray-300 mt-2">因為我們無法控制什麼時候下雨、什麼時候刮風，所以這兩種發電方式產生的電量會忽大忽小，這就是綠能的「不穩定性」。</p>
+                    </div>
+                `
+            },
+            2: {
+                title: "第二關：南電北送（電力的長途旅行）",
+                color: "text-purple-400",
+                content: `
+                    <div class="knowledge-card">
+                        <h4 class="text-xl font-bold text-cyan-400"><i class="fas fa-city mr-2"></i> (1) 台灣的用電熱區在北部</h4>
+                        <p class="text-gray-300 mt-2">台灣北部（像雙北、基隆、桃園）人口非常多，有很多學校、辦公大樓和百貨公司，所以需要用非常非常多的電。</p>
+                    </div>
+                    <div class="knowledge-card">
+                        <h4 class="text-xl font-bold text-yellow-400"><i class="fas fa-industry mr-2"></i> (2) 發電廠很多在南部</h4>
+                        <p class="text-gray-300 mt-2">因為南部的土地比較廣闊，加上日照時間長，所以許多大型的火力發電廠與太陽能發電廠都蓋在南部。</p>
+                    </div>
+                    <div class="knowledge-card">
+                        <h4 class="text-xl font-bold text-purple-400"><i class="fas fa-truck-fast mr-2"></i> (3) 什麼是「南電北送」</h4>
+                        <p class="text-gray-300 mt-2">因為北部自己生產的電不夠用，而南部生產的電比較充裕，所以需要把南部發出來的電，一路上傳送到北部去支援，這就叫做「南電北送」。</p>
+                    </div>
+                    <div class="knowledge-card">
+                        <h4 class="text-xl font-bold text-cyan-500"><i class="fas fa-bolt mr-2"></i> (4) 電力的超級高速公路</h4>
+                        <p class="text-gray-300 mt-2">電是沒辦法自己走路的，政府蓋了高高的「輸電鐵塔」和粗粗的「超高壓輸電線」，就像是電力的專用高速公路，讓南部的電能快速跑到北部。</p>
+                    </div>
+                    <div class="knowledge-card">
+                        <h4 class="text-xl font-bold text-red-400"><i class="fas fa-temperature-high mr-2"></i> (5) 長途旅行的電力損耗</h4>
+                        <p class="text-gray-300 mt-2">電在長途旅行的過程中，會因為電線發熱而悄悄漏掉一部分，傳送的距離越遠，浪費掉的電就會越多。</p>
+                    </div>
+                    <div class="knowledge-card">
+                        <h4 class="text-xl font-bold text-green-400"><i class="fas fa-house-circle-check mr-2"></i> (6) 為什麼要減少南電北送</h4>
+                        <p class="text-gray-300 mt-2">如果北部能自己蓋一些乾淨的發電廠，自己發電自己用，就可以不用大費周章從南部送電，減少傳送過程中的電力浪費，也會讓供電更安全。</p>
+                    </div>
+                `
+            },
+            3: {
+                title: "第三關：能源調度（電力的神奇指揮官）",
+                color: "text-pink-400",
+                content: `
+                    <div class="knowledge-card">
+                        <h4 class="text-xl font-bold text-red-400"><i class="fas fa-battery-empty mr-2"></i> (1) 電是無法大量保存的</h4>
+                        <p class="text-gray-300 mt-2">發電廠產生的電非常神奇，它沒辦法像水一樣用大水桶大量裝起來。發電廠發出多少電，我們在同一時間就必須用掉多少電。</p>
+                    </div>
+                    <div class="knowledge-card">
+                        <h4 class="text-xl font-bold text-cyan-400"><i class="fas fa-headset mr-2"></i> (2) 什麼是「電力調度」</h4>
+                        <p class="text-gray-300 mt-2">電力調度就像是學校運動會的總指揮。指揮官必須隨時觀察大家現在用了多少電，並命令不同的發電廠「開大一點」或「關小一點」，讓發電量和用電量隨時保持平衡。</p>
+                    </div>
+                    <div class="knowledge-card">
+                        <h4 class="text-xl font-bold text-yellow-400"><i class="fas fa-clock mr-2"></i> (3) 用電的「尖峰」與「離峰」</h4>
+                        <p class="text-gray-300 mt-2">夏天中午大家都在吹冷氣，用電量最高，這叫做「尖峰」；半夜大家都睡覺了，用電量最低，這叫做「離峰」。</p>
+                    </div>
+                    <div class="knowledge-card">
+                        <h4 class="text-xl font-bold text-blue-500"><i class="fas fa-dumbbell mr-2"></i> (4) 基載電力（大力士發電機）</h4>
+                        <p class="text-gray-300 mt-2">有些發電廠（如燃煤或核能）啟動很慢，但可以穩定、持續發出很大的電，它們就像班上的大力士，負責應付一整天最基本的用電。</p>
+                    </div>
+                    <div class="knowledge-card">
+                        <h4 class="text-xl font-bold text-orange-400"><i class="fas fa-bolt-lightning mr-2"></i> (5) 尖載電力（閃電救援隊）</h4>
+                        <p class="text-gray-300 mt-2">有些發電廠（如抽蓄水力或天然氣發電）只要幾分鐘就能立刻啟動發電。當中午用電突然不夠時，指揮官就會請這些「閃電救援隊」立刻上場幫忙。</p>
+                    </div>
+                    <div class="knowledge-card">
+                        <h4 class="text-xl font-bold text-green-400"><i class="fas fa-microchip mr-2"></i> (6) 智慧電網的幫忙</h4>
+                        <p class="text-gray-300 mt-2">現在電力指揮官還會利用電腦和聰明的儀表（智慧電表），隨時幫我們計算和調配電力，讓家裡的電燈永遠不會突然熄滅。</p>
+                    </div>
+                `
+            }
+        };
+
+        const questionBank = [
+            { q: "發電廠產生的電力要遠距離運送，會先把電壓變怎樣？", a: ["變得很低", "變得很甜", "升得很高", "變成彩色的"], c: 2 },
+            { q: "「超高壓輸電線」被比喻為什麼？", a: ["電力高速公路", "地底排水溝", "腳踏車步道", "秘密隧道"], c: 0 },
+            { q: "哪種設備會把電壓從高的降到低，方便進入城市？", a: ["發電機", "變電所", "冷氣機", "紅綠燈"], c: 1 },
+            { q: "誰負責 24 小時監控全國用電，確保不會停電？", a: ["便利商店店員", "電力調度中心", "氣象局", "圖書館員"], c: 1 },
+            { q: "路邊電線桿上的「灰色大桶子」是什麼？", a: ["垃圾桶", "桿上變壓器", "飲水機", "信箱"], c: 1 },
+            { q: "「南電北送」是因為北部的電怎樣？", a: ["比較好喝", "用量大但發電不夠", "顏色比較亮", "不用付錢"], c: 1 },
+            { q: "為什麼電力不能隨便浪費？", a: ["因為電很難被大量儲存", "因為電會過期", "因為電會變重", "因為電怕黑"], c: 0 },
+            { q: "智慧電網的主要優點是什麼？", a: ["讓電線變透明", "電腦自動管理減少停電", "讓電費歸零", "不用插座"], c: 1 },
+            { q: "太陽能發電在什麼時候表現最好？", a: ["下雨的晚上", "晴朗的中午", "颱風天", "清晨三點"], c: 1 },
+            { q: "什麼是電網最基本的「平衡」原則？", a: ["發電量 = 用電量", "冷氣 = 電風扇", "南部 = 北部", "白天 = 晚上"], c: 0 }
+        ];
+
+        let currentQIndex = 0;
+        let selectedQs = [];
+
+        function showPage(pageId) {
+            document.querySelectorAll('.wiki-section').forEach(s => s.classList.remove('active'));
+            document.getElementById(`page-${pageId}`).classList.add('active');
+            
+            document.querySelectorAll('nav button').forEach(b => b.classList.remove('nav-active'));
+            const activeBtn = document.getElementById(`btn-${pageId}`);
+            if(activeBtn) activeBtn.classList.add('nav-active');
+
+            if(pageId === 'all') backToLevelSelect();
+            window.scrollTo(0,0);
+        }
+
+        // 捲動偵測
+        window.onscroll = function() {
+            const btn = document.getElementById("back-to-top");
+            if (document.body.scrollTop > 300 || document.documentElement.scrollTop > 300) {
+                btn.style.display = "flex";
+            } else {
+                btn.style.display = "none";
+            }
+        };
+
+        function scrollToTop() {
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+
+        function showLevelDetail(id) {
+            const data = levelData[id];
+            const selectDiv = document.getElementById('all-level-select');
+            const contentDiv = document.getElementById('all-level-content');
+            const detailBox = document.getElementById('level-detail-box');
+
+            detailBox.innerHTML = `
+                <h2 class="text-3xl font-black ${data.color} mb-8">${data.title}</h2>
+                <div class="space-y-6 animate-fadeIn">
+                    ${data.content}
+                </div>
+            `;
+
+            selectDiv.classList.add('hidden');
+            contentDiv.classList.remove('hidden');
+            window.scrollTo(0,0);
+        }
+
+        function backToLevelSelect() {
+            document.getElementById('all-level-select').classList.remove('hidden');
+            document.getElementById('all-level-content').classList.add('hidden');
+        }
+
+        // 台電彈窗
+        function openTaipowerModal() {
+            const modal = document.getElementById('taipower-modal');
+            modal.classList.remove('hidden');
+            setTimeout(() => { modal.classList.add('opacity-100'); }, 10);
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeTaipowerModal() {
+            const modal = document.getElementById('taipower-modal');
+            modal.classList.remove('opacity-100');
+            setTimeout(() => { modal.classList.add('hidden'); }, 300);
+            document.body.style.overflow = 'auto';
+        }
+
+        // 北市大學材系彈窗
+        function openUtmdeModal() {
+            const modal = document.getElementById('utmde-modal');
+            modal.classList.remove('hidden');
+            setTimeout(() => { modal.classList.add('opacity-100'); }, 10);
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeUtmdeModal() {
+            const modal = document.getElementById('utmde-modal');
+            modal.classList.remove('opacity-100');
+            setTimeout(() => { modal.classList.add('hidden'); }, 300);
+            document.body.style.overflow = 'auto';
+        }
+
+        // 團隊彈窗
+        function openTeamModal() {
+            const modal = document.getElementById('team-modal');
+            modal.classList.remove('hidden');
+            setTimeout(() => { modal.classList.add('opacity-100'); }, 10);
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeTeamModal() {
+            const modal = document.getElementById('team-modal');
+            modal.classList.remove('opacity-100');
+            setTimeout(() => { modal.classList.add('hidden'); }, 300);
+            document.body.style.overflow = 'auto';
+        }
+
+        // 點擊彈窗外部關閉
+        window.onclick = function(event) {
+            const taipowerModal = document.getElementById('taipower-modal');
+            const utmdeModal = document.getElementById('utmde-modal');
+            const teamModal = document.getElementById('team-modal');
+            if (event.target == taipowerModal) closeTaipowerModal();
+            if (event.target == utmdeModal) closeUtmdeModal();
+            if (event.target == teamModal) closeTeamModal();
+        }
+
+        function startGame() {
+            selectedQs = [...questionBank].sort(() => 0.5 - Math.random()).slice(0, 10);
+            currentQIndex = 0;
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            document.getElementById('certificate-screen').style.display = 'none';
+            document.getElementById('game-container').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const data = selectedQs[currentQIndex];
+            const feedback = document.getElementById('feedback-box');
+            const nextBtn = document.getElementById('next-btn');
+            const restartBtn = document.getElementById('restart-btn');
+            const progress = document.getElementById('progress-bar');
+
+            feedback.style.display = 'none';
+            nextBtn.classList.add('hidden');
+            restartBtn.classList.add('hidden');
+
+            document.getElementById('progress-text').innerText = `任務 // 題目: ${(currentQIndex + 1).toString().padStart(2, '0')} / 10`;
+            progress.style.width = `${(currentQIndex + 1) * 10}%`;
+            document.getElementById('question-text').innerText = data.q;
+            
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            
+            data.a.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt;
+                btn.onclick = () => {
+                    const options = document.querySelectorAll('.option-btn');
+                    options.forEach(b => b.disabled = true);
+                    
+                    const isCorrect = i === data.c;
+                    feedback.style.display = 'block';
+                    if(isCorrect) {
+                        feedback.className = 'feedback correct';
+                        feedback.innerText = '答對了！你真是個天才調度員！';
+                        nextBtn.classList.remove('hidden');
+                    } else {
+                        feedback.className = 'feedback wrong';
+                        feedback.innerText = '喔喔！電力不穩！再回去複習一下吧。';
+                        restartBtn.classList.remove('hidden');
+                    }
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function nextQuestion() {
+            currentQIndex++;
+            if(currentQIndex < selectedQs.length) {
+                showQuestion();
+            } else {
+                document.getElementById('game-container').classList.add('hidden');
+                document.getElementById('certificate-screen').style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>
